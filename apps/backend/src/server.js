@@ -1,3 +1,4 @@
+import {createEngine} from './engine.js';
 import express from 'express';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 import {createClient} from '@supabase/supabase-js';
@@ -8,9 +9,10 @@ const issuer=process.env.CLERK_ISSUER||'https://trusted-redfish-5996.clerk.accou
 const origins=(process.env.FRONTEND_ORIGINS||'http://localhost:5173,http://127.0.0.1:5173').split(',').map(x=>x.trim());
 if(!url||!key)throw Error('Configure Supabase URL and publishable key');
 const jwks=createRemoteJWKSet(new URL('/.well-known/jwks.json',issuer));
+const engine=process.env.REDIS_URL?createEngine():null;
 const app=express();app.disable('x-powered-by');
 app.use(express.json({limit:'2mb'}));
-app.get('/api/health',(_req,res)=>res.json({status:'ok',execution:'not-implemented'}));
+app.get('/api/health',(_req,res)=>res.json({status:'ok',execution:engine?'configured':'offline'}));
 app.use('/api',async(req,res,next)=>{
  const token=/^Bearer (\S+)$/.exec(req.get('authorization')||'')?.[1];
  if(!token)return res.status(401).json({message:'Sign in required'});
@@ -32,6 +34,8 @@ app.param('id',(req,res,next,id)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 app.get('/api/workflows/:id',async(req,res)=>result(res,await req.db.from('workflows').select(fields).eq('owner_id',req.owner).eq('id',req.params.id).single()));
 app.put('/api/workflows/:id',async(req,res)=>result(res,await req.db.from('workflows').update(validateWorkflow(req.body)).eq('owner_id',req.owner).eq('id',req.params.id).select(fields).single()));
 app.delete('/api/workflows/:id',async(req,res)=>result(res,await req.db.from('workflows').delete().eq('owner_id',req.owner).eq('id',req.params.id).select('id').single()));
+app.post('/api/workflows/:id/run',async(req,res)=>{if(!engine)return res.status(503).json({message:'Redis not configured'});const r=await req.db.from('workflows').select(fields).eq('owner_id',req.owner).eq('id',req.params.id).single();if(r.error)return result(res,r);const workflow=validateWorkflow(r.data);if(workflow.nodes.some(n=>!['Log Message','Delay','Simulated Computation'].includes(n.data.kind)))return res.status(400).json({message:'HTTP and Conditional tasks are not executable yet'});const id=await engine.submit(req.owner,workflow);res.status(202).json({id,status:'waiting'})});
+app.get('/api/executions',async(req,res)=>{if(!engine)return res.status(503).json({message:'Redis not configured'});res.json(await engine.list(req.owner))});
 app.use((_req,res)=>res.status(404).json({message:'Route not found'}));
 app.use((err,_req,res,_next)=>{const status=[400,413].includes(err.status)?err.status:500;res.status(status).json({message:status===500?'Internal server error':status===413?'Request too large':err.type==='entity.parse.failed'?'Invalid JSON':err.message})});
 app.listen(Number(process.env.PORT||3001),process.env.HOST||'127.0.0.1',()=>console.log('Flowstate API ready'));
