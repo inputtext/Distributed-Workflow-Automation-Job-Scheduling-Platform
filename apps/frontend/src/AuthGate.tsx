@@ -1,4 +1,9 @@
-import {ClerkProvider,Show,SignIn,UserButton} from '@clerk/react';
+import {useAuth,UserButton} from '@clerk/react';
+import {Navigate} from 'react-router-dom';
 import Workspace from './Workspace';
-const key=import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-export default function AuthGate(){if(!key)return <main style={{padding:40}}><h1>Configure Clerk</h1><p>Copy .env.example to .env.local and restart Vite.</p><a href="/">Return home</a></main>;return <ClerkProvider publishableKey={key}><Show when="signed-out"><div style={{minHeight:'100vh',display:'grid',placeItems:'center'}}><SignIn routing="hash" fallbackRedirectUrl="/app/overview"/></div></Show><Show when="signed-in"><div style={{position:'fixed',right:18,bottom:18,zIndex:100}}><UserButton/></div><Workspace/></Show></ClerkProvider>}
+export default function AuthGate(){
+  const {isLoaded,isSignedIn,userId}=useAuth();
+  if(!isLoaded)return <p role="status">Loading session…</p>;
+  if(!isSignedIn)return <Navigate to="/login" replace/>;
+  return <><div style={{position:'fixed',right:18,bottom:18,zIndex:100}}><UserButton/></div><Workspace key={userId}/></>;
+}
