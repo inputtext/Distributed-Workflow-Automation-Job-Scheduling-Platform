@@ -14,8 +14,8 @@
     "lucide-react": "^0.468.0",
     "@xyflow/react": "^12.4.4",
     "react-router-dom": "^7.1.5",
-    "@clerk/clerk-react": "^5.0.0",
-    "@supabase/supabase-js": "^2.49.0"
+    "@supabase/supabase-js": "^2.49.0",
+    "@clerk/react": "^6.0.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
