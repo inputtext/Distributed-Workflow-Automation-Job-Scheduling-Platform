@@ -1,0 +1,1 @@
+import {startWorker} from './engine.js';const {worker,redis}=startWorker();await worker.waitUntilReady();console.log('Flowstate worker ready');for(const signal of ['SIGINT','SIGTERM'])process.once(signal,async()=>{await worker.close();await redis.quit();process.exit(0)});
