@@ -4,7 +4,7 @@ import {createRoot} from 'react-dom/client';
 import {ArrowUpRight,ArrowRight,Workflow,Menu,X,Check,GitBranch,Activity,Zap,Layers3,ChevronDown,Play,Pause,CheckCircle2} from 'lucide-react';
 import './styles.css';
 import {BrowserRouter,Routes,Route} from 'react-router-dom';
-import Workspace from './Workspace';
+import AuthGate from './AuthGate';
 const companies=['Acme','Sisyphus','Catalog','Layers','Circooles','Quotient','Stellar','Openlane'];
 const faqs=[
 ['Is the workflow engine live?','Not in this UI-first milestone. The upcoming backend stage will connect BullMQ, Redis, Supabase PostgreSQL, and real-time Socket.IO.'],
@@ -27,4 +27,4 @@ return <div id="top">
 </main><footer className="footer container"><Logo/><p>Thoughtfully built for the future of orchestration.</p><a href="https://github.com/inputtext/Distributed-Workflow-Automation-Job-Scheduling-Platform" target="_blank" rel="noreferrer">GitHub ↗</a><small>© 2026 Flowstate</small></footer>
 </div>
 }
-createRoot(document.getElementById('root')!).render(<BrowserRouter><Routes><Route path="/" element={<App/>}/><Route path="/app/:page?" element={<Workspace/>}/></Routes></BrowserRouter>);
+createRoot(document.getElementById('root')!).render(<BrowserRouter><Routes><Route path="/" element={<App/>}/><Route path="/app/:page?" element={<AuthGate/>}/></Routes></BrowserRouter>);
