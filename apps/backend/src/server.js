@@ -1,4 +1,5 @@
-import {createEngine} from './engine.js';
+import {fileURLToPath} from 'node:url';
+import {createEngine,startWorker} from './engine.js';
 import express from 'express';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 import {createClient} from '@supabase/supabase-js';
@@ -6,7 +7,7 @@ import {validateWorkflow} from './validation.js';
 const url=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL;
 const key=process.env.SUPABASE_PUBLISHABLE_KEY||process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const issuer=process.env.CLERK_ISSUER||'https://trusted-redfish-5996.clerk.accounts.dev';
-const origins=(process.env.FRONTEND_ORIGINS||'http://localhost:5173,http://127.0.0.1:5173').split(',').map(x=>x.trim());
+const origins=(process.env.FRONTEND_ORIGINS||process.env.RENDER_EXTERNAL_URL||'http://localhost:5173,http://127.0.0.1:5173').split(',').map(x=>x.trim());
 if(!url||!key)throw Error('Configure Supabase URL and publishable key');
 const jwks=createRemoteJWKSet(new URL('/.well-known/jwks.json',issuer));
 const engine=process.env.REDIS_URL?createEngine():null;
@@ -36,6 +37,19 @@ app.put('/api/workflows/:id',async(req,res)=>result(res,await req.db.from('workf
 app.delete('/api/workflows/:id',async(req,res)=>result(res,await req.db.from('workflows').delete().eq('owner_id',req.owner).eq('id',req.params.id).select('id').single()));
 app.post('/api/workflows/:id/run',async(req,res)=>{if(!engine)return res.status(503).json({message:'Redis not configured'});const r=await req.db.from('workflows').select(fields).eq('owner_id',req.owner).eq('id',req.params.id).single();if(r.error)return result(res,r);const workflow=validateWorkflow(r.data);if(workflow.nodes.some(n=>!['Log Message','Delay','Simulated Computation'].includes(n.data.kind)))return res.status(400).json({message:'HTTP and Conditional tasks are not executable yet'});const id=await engine.submit(req.owner,workflow);res.status(202).json({id,status:'waiting'})});
 app.get('/api/executions',async(req,res)=>{if(!engine)return res.status(503).json({message:'Redis not configured'});res.json(await engine.list(req.owner))});
+app.use('/api',(_req,res)=>res.status(404).json({message:'Route not found'}));
+if(process.env.NODE_ENV==='production'){
+ const dist=fileURLToPath(new URL('../../frontend/dist/',import.meta.url));
+ app.use(express.static(dist));
+ app.get('/{*path}',(_req,res)=>res.sendFile('index.html',{root:dist}));
+}
 app.use((_req,res)=>res.status(404).json({message:'Route not found'}));
 app.use((err,_req,res,_next)=>{const status=[400,413].includes(err.status)?err.status:500;res.status(status).json({message:status===500?'Internal server error':status===413?'Request too large':err.type==='entity.parse.failed'?'Invalid JSON':err.message})});
-app.listen(Number(process.env.PORT||3001),process.env.HOST||'127.0.0.1',()=>console.log('Flowstate API ready'));
+if(process.env.RUN_WORKER==='true'&&!engine)throw Error('Configure REDIS_URL');
+const embedded=process.env.RUN_WORKER==='true'?startWorker():null;
+if(embedded){await embedded.worker.waitUntilReady();console.log('Flowstate worker ready')}
+const server=app.listen(Number(process.env.PORT||3001),process.env.HOST||'127.0.0.1',()=>console.log('Flowstate API ready'));
+for(const signal of ['SIGTERM','SIGINT'])process.once(signal,async()=>{
+ server.close();
+ try{if(embedded){await embedded.worker.close();await embedded.redis.quit()}if(engine){await engine.queue.close();await engine.redis.quit()}}finally{process.exit(0)}
+});
