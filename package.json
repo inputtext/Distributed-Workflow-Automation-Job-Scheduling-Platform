@@ -9,6 +9,7 @@
     "build": "npm run build -w @flowstate/frontend",
     "typecheck": "npm run typecheck -w @flowstate/frontend",
     "dev:api": "npm run dev -w @flowstate/backend",
-    "test:api": "npm test -w @flowstate/backend"
+    "test:api": "npm test -w @flowstate/backend",
+    "dev:worker": "npm run worker -w @flowstate/backend"
   }
 }
