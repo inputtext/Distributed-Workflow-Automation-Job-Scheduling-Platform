@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch --env-file=../frontend/.env.local src/server.js",
+    "dev": "node --watch --env-file=../frontend/.env.local --env-file=.env.local src/server.js",
     "start": "node src/server.js",
     "test": "node --test",
-    "worker": "node --env-file=../frontend/.env.local src/worker.js"
+    "worker": "node --env-file=../frontend/.env.local --env-file=.env.local src/worker.js"
   },
   "dependencies": {
     "express": "5.1.0",
