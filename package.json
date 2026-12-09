@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "workspaces": [
+    "apps/frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @flowstate/frontend",
+    "build": "npm run build -w @flowstate/frontend",
+    "typecheck": "npm run typecheck -w @flowstate/frontend"
+  }
+}
