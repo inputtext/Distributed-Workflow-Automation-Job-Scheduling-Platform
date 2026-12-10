@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateWorkflow} from './validation.js';
+const node=id=>({id,position:{x:0,y:0},data:{kind:'Log Message',label:id,config:'{}'}});
+const edge=(source,target)=>({id:source+target,source,target});
+const valid=()=>({name:' Test ',nodes:[node('a'),node('b')],edges:[edge('a','b')]});
+test('valid DAG and ownership stripping',()=>assert.deepEqual(validateWorkflow({...valid(),owner_id:'spoof'}),{...valid(),name:'Test'}));
+test('cycle rejected',()=>assert.throws(()=>validateWorkflow({...valid(),edges:[edge('a','b'),edge('b','a')]}),/Circular/));
+test('missing endpoint rejected',()=>assert.throws(()=>validateWorkflow({...valid(),edges:[edge('a','c')]}),/dependency/));
+test('duplicate nodes rejected',()=>assert.throws(()=>validateWorkflow({...valid(),nodes:[node('a'),node('a')]}),/duplicate/));
+test('invalid JSON rejected',()=>{const v=valid();v.nodes[0].data.config='{';assert.throws(()=>validateWorkflow(v),/JSON/)});
+test('empty workflow rejected',()=>assert.throws(()=>validateWorkflow({...valid(),nodes:[]}),/tasks/));
