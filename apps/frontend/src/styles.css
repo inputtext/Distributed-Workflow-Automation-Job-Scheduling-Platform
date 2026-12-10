@@ -69,3 +69,17 @@
 @keyframes tide-label{0%{opacity:0;transform:translateY(5px) scale(.85)} 100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes tide-links{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#top .tide-node,#top .tide-node span,#top .tide-network>svg{animation:none;will-change:auto}#top .tide-node::before{display:none}}
+
+/* Living typography: staggered reveal and local pointer response. */
+#top .living-title .living-part{display:inline}
+#top .living-title .living-word{display:inline-block;white-space:nowrap}
+#top .living-title .part-0 .tide-spark{margin:0 .22em;animation:tide-spark-in 900ms 350ms both}
+#top .living-title .part-2{margin-right:.22em}
+#top .living-title .living-letter{display:inline-block;animation:living-reveal 680ms cubic-bezier(.2,.8,.25,1) backwards;transition:transform 320ms cubic-bezier(.2,.8,.25,1),color 240ms;transform-origin:50% 85%;cursor:default}
+#top .living-title mark{display:inline-block;position:relative;isolation:isolate;background:transparent}
+#top .living-title mark:before{content:"";position:absolute;inset:0;background:#ffc8bd;border-radius:5px;z-index:-1;transform-origin:left center;animation:living-highlight 850ms 420ms cubic-bezier(.2,.8,.25,1) both;transition:background 300ms}
+@media(hover:hover) and (pointer:fine){#top .living-title .living-letter:hover{transform:translateY(-7px) rotate(-5deg) scale(1.12);color:#4667e8}#top .living-title mark:hover:before{background:#ffda29}#top .living-title .tide-spark:hover{transform:rotate(-10deg) scale(1.2);transition:transform 300ms}}
+@keyframes living-reveal{from{opacity:0;transform:translateY(18px) rotate(4deg) scale(.94)}to{opacity:1;transform:none}}
+@keyframes living-highlight{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes tide-spark-in{from{opacity:0;transform:translate(-12px,8px) rotate(-45deg) scale(.5)}to{opacity:1;transform:rotate(-25deg)}}
+@media(prefers-reduced-motion:reduce){#top .living-title .living-letter,#top .living-title mark:before,#top .living-title .tide-spark{animation:none}#top .living-title .living-letter:hover{transform:none}}
