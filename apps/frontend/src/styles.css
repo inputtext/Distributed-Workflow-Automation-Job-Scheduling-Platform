@@ -83,3 +83,8 @@
 @keyframes living-highlight{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes tide-spark-in{from{opacity:0;transform:translate(-12px,8px) rotate(-45deg) scale(.5)}to{opacity:1;transform:rotate(-25deg)}}
 @media(prefers-reduced-motion:reduce){#top .living-title .living-letter,#top .living-title mark:before,#top .living-title .tide-spark{animation:none}#top .living-title .living-letter:hover{transform:none}}
+
+/* Hide the landing page scrollbar without disabling scrolling. */
+html:has(#top){scrollbar-width:none;-ms-overflow-style:none}
+html:has(#top)::-webkit-scrollbar,body:has(#top)::-webkit-scrollbar{display:none;width:0;height:0}
+body:has(#top){scrollbar-width:none}
